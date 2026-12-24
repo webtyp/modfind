@@ -26,10 +26,7 @@ func WorkspaceRoot(dir string) string {
 	}
 	found := ""
 	d := abs
-	for {
-		if d == home || d == filepath.Dir(d) {
-			break
-		}
+	for d != home && d != filepath.Dir(d) {
 		matches, _ := filepath.Glob(filepath.Join(d, "*"+workspaceFileExt))
 		for _, match := range matches {
 			if info, err := os.Stat(match); err == nil && !info.IsDir() {

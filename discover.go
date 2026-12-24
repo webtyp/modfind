@@ -17,10 +17,11 @@ type runner func(dir string) ([]byte, error)
 func goListRunner(dir string) ([]byte, error) {
 	cmd := exec.Command("go", "list", "-m", "-json", "all")
 	cmd.Dir = dir
-	var out bytes.Buffer
+	var out, stderr bytes.Buffer
 	cmd.Stdout = &out
+	cmd.Stderr = &stderr // go's own reason (a module it cannot fetch, a missing go.sum line) goes into the error
 	if err := cmd.Run(); err != nil {
-		return nil, err
+		return nil, fmt.Err(err, strings.TrimSpace(stderr.String()))
 	}
 	return out.Bytes(), nil
 }
